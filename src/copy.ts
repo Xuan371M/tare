@@ -130,6 +130,30 @@ export const ROAST_DARK = 'Dark'
 
 export const DIAL_IN_LABEL = 'Dial-in coach'
 
+export const RATIO_DIAL_LABEL = 'Ratio'
+
+export const RATIO_DIAL_HINT = 'Turn the dial or type a yield'
+
+export const TIMER_SECTION_LABEL = 'Brew timer'
+
+export const TIMER_START = 'Start'
+
+export const TIMER_RESUME = 'Resume'
+
+export const TIMER_STOP = 'Stop'
+
+export const TIMER_LAP = 'Lap'
+
+export const TIMER_FINISH = 'Finish'
+
+export const TIMER_RESET = 'Reset'
+
+export const TIMER_WINDOW_BELOW = 'Below window'
+
+export const TIMER_WINDOW_INSIDE = 'In window'
+
+export const TIMER_WINDOW_ABOVE = 'Above window'
+
 export const ACTION_SAVE = 'Save'
 
 export const ACTION_CANCEL = 'Cancel'

@@ -8,6 +8,9 @@
   --bone-faint: #8d877b;
   --crema: #d59a5a;
   --crema-deep: #b97f44;
+  --brass: #b89968;
+  --brass-soft: #8c7547;
+  --steel: #6f6a5f;
   --line: rgba(239, 233, 220, 0.1);
   --line-strong: rgba(239, 233, 220, 0.16);
   --danger: #d97a6c;
@@ -730,9 +733,278 @@ body {
   background: var(--crema-deep);
 }
 
+.dial-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 18px 16px 16px 16px;
+  background: var(--graphite-channel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+
+.dial-block .section-label {
+  align-self: flex-start;
+  margin-bottom: 0;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--bone-faint);
+}
+
+.dial-block-hint {
+  font-size: 12px;
+  color: var(--bone-faint);
+}
+
+.ratio-dial {
+  position: relative;
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 1 / 1;
+}
+
+.ratio-dial-svg {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.ratio-dial-svg:active {
+  cursor: grabbing;
+}
+
+.ratio-dial-track {
+  stroke: var(--line-strong);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.ratio-dial-fill {
+  stroke: var(--brass-soft);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.ratio-dial-knob {
+  fill: var(--graphite-raised);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.ratio-tick {
+  stroke: var(--steel);
+  transition: stroke 160ms ease;
+}
+
+.ratio-tick-active {
+  stroke: var(--brass);
+}
+
+.ratio-dial-pointer {
+  stroke: var(--crema);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: x2 160ms ease, y2 160ms ease;
+}
+
+.ratio-dial-hub {
+  fill: var(--crema);
+}
+
+.ratio-dial-indicator {
+  fill: var(--crema);
+  stroke: var(--graphite-deep);
+  stroke-width: 2;
+  transition: cx 160ms ease, cy 160ms ease;
+}
+
+.ratio-dial-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  text-align: center;
+}
+
+.ratio-dial-value {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--crema);
+  letter-spacing: 0.01em;
+}
+
+.ratio-dial-yield {
+  font-size: 13px;
+  color: var(--bone-soft);
+}
+
+.ratio-dial-hint {
+  max-width: 130px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--bone-faint);
+}
+
+.timer-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 18px 16px 16px 16px;
+  background: var(--graphite-channel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+
+.timer-block .section-label {
+  align-self: flex-start;
+  margin-bottom: 0;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--bone-faint);
+}
+
+.brew-timer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.brew-timer-svg {
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 1 / 1;
+}
+
+.brew-timer-track {
+  stroke: var(--line-strong);
+  stroke-width: 4;
+}
+
+.brew-timer-window {
+  stroke: var(--brass-soft);
+  stroke-width: 8;
+  stroke-linecap: butt;
+  opacity: 0.55;
+}
+
+.brew-timer-fill {
+  stroke: var(--brass);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: d 200ms linear;
+}
+
+.brew-timer-fill-inside {
+  stroke: var(--crema);
+}
+
+.brew-timer-bloom {
+  stroke: var(--crema);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.brew-timer-lap-mark {
+  stroke: var(--bone);
+  stroke-width: 2;
+}
+
+.brew-timer-center {
+  position: absolute;
+  top: 76px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.brew-timer-clock {
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--bone);
+  letter-spacing: 0.01em;
+}
+
+.brew-timer-phase {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bone-faint);
+}
+
+.brew-timer-window-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.brew-timer-window-below {
+  color: var(--bone-soft);
+}
+
+.brew-timer-window-inside {
+  color: var(--crema);
+}
+
+.brew-timer-window-above {
+  color: var(--danger);
+}
+
+.brew-timer-controls {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+.brew-timer-controls .action-secondary,
+.brew-timer-controls .action-primary {
+  flex: 1;
+  padding: 11px 12px;
+  font-size: 14px;
+}
+
+.brew-timer-reset {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--bone-faint);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.brew-timer-reset:active {
+  color: var(--bone);
+}
+
 :focus-visible {
   outline: 2px solid var(--crema);
   outline-offset: 2px;
+}
+
+.ratio-dial-svg:focus-visible {
+  outline-offset: 4px;
+  border-radius: var(--radius-lg);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -742,5 +1014,13 @@ body {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+
+  .ratio-dial-fill,
+  .ratio-dial-pointer,
+  .ratio-dial-indicator,
+  .ratio-tick,
+  .brew-timer-fill {
+    transition: none !important;
   }
 }

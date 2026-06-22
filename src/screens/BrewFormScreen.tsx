@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import RatioDial from '../components/RatioDial'
+import BrewTimer from '../components/BrewTimer'
 import {
   ACTION_CANCEL,
   ACTION_SAVE,
@@ -10,7 +12,6 @@ import {
   FIELD_GRIND,
   FIELD_METHOD,
   FIELD_RATING,
-  FIELD_RATIO,
   FIELD_TAGS,
   FIELD_TASTE,
   FIELD_TIME,
@@ -20,15 +21,19 @@ import {
   PLACEHOLDER_TAGS,
   PLACEHOLDER_TASTE_NOTES,
   RATING_UNSET,
+  RATIO_DIAL_HINT,
+  RATIO_DIAL_LABEL,
   TASTE_BALANCED,
   TASTE_BITTER,
   TASTE_SOUR,
   TASTE_UNSET,
+  TIMER_SECTION_LABEL,
 } from '../copy'
+import { roundRatio } from '../logic/dialGeometry'
 import { dialInSuggestion } from '../logic/dialin'
 import { formatClock, joinTags, parseClock, parseTags, tasteFromNotes } from '../logic/format'
-import { presetFor } from '../logic/presets'
-import { formatRatio } from '../logic/ratio'
+import { categoryFor, presetFor } from '../logic/presets'
+import { ratio, yieldFromRatio } from '../logic/ratio'
 import type { AppData, NewBrew } from '../state/useAppData'
 import { BREW_METHODS, type Brew, type BrewMethod, type TasteNote } from '../storage/types'
 
@@ -93,9 +98,15 @@ export default function BrewFormScreen({ data, brew, onDone, onCancel }: BrewFor
   const initialMethod: BrewMethod = brew?.method ?? settings.defaultMethod
   const initialBeanId = brew?.beanId ?? beans[0]?.id ?? ''
   const initialTaste: TasteChoice = tasteFromNotes(brew?.tasteNotes) ?? 'unset'
+  const initialCategory = categoryFor(initialMethod)
+  const initialRatio =
+    brew !== null && brew.doseG > 0 && brew.yieldG > 0
+      ? roundRatio(ratio(brew.doseG, brew.yieldG), initialCategory)
+      : roundRatio(presetFor(initialMethod).defaultRatio, initialCategory)
 
   const [beanId, setBeanId] = useState(initialBeanId)
   const [method, setMethod] = useState<BrewMethod>(initialMethod)
+  const [ratioValue, setRatioValue] = useState(initialRatio)
   const [doseText, setDoseText] = useState(brew !== null ? `${brew.doseG}` : '')
   const [yieldText, setYieldText] = useState(brew !== null ? `${brew.yieldG}` : '')
   const [grind, setGrind] = useState(brew?.grind ?? '')
@@ -116,12 +127,65 @@ export default function BrewFormScreen({ data, brew, onDone, onCancel }: BrewFor
   const hasDose = doseText.trim().length > 0 && Number.isFinite(doseValue) && doseValue > 0
   const hasYield = yieldText.trim().length > 0 && Number.isFinite(yieldValue) && yieldValue > 0
 
-  const ratioText = useMemo(() => {
-    if (!hasDose || !hasYield) {
-      return formatRatio(0, 0)
-    }
-    return formatRatio(doseValue, yieldValue)
-  }, [hasDose, hasYield, doseValue, yieldValue])
+  const category = categoryFor(method)
+
+  const formatYield = useCallback((value: number) => {
+    return `${Math.round(value * 10) / 10}`
+  }, [])
+
+  const handleRatioChange = useCallback(
+    (next: number) => {
+      setRatioValue(next)
+      if (hasDose) {
+        setYieldText(formatYield(yieldFromRatio(doseValue, next)))
+      }
+    },
+    [doseValue, formatYield, hasDose],
+  )
+
+  const handleDoseChange = useCallback(
+    (text: string) => {
+      setDoseText(text)
+      const nextDose = Number(text)
+      if (text.trim().length > 0 && Number.isFinite(nextDose) && nextDose > 0) {
+        setYieldText(formatYield(yieldFromRatio(nextDose, ratioValue)))
+      }
+    },
+    [formatYield, ratioValue],
+  )
+
+  const handleYieldChange = useCallback(
+    (text: string) => {
+      setYieldText(text)
+      const nextYield = Number(text)
+      if (
+        hasDose &&
+        text.trim().length > 0 &&
+        Number.isFinite(nextYield) &&
+        nextYield > 0
+      ) {
+        setRatioValue(roundRatio(ratio(doseValue, nextYield), category))
+      }
+    },
+    [category, doseValue, hasDose],
+  )
+
+  const handleMethodChange = useCallback(
+    (nextMethod: BrewMethod) => {
+      setMethod(nextMethod)
+      const nextCategory = categoryFor(nextMethod)
+      const snapped = roundRatio(ratioValue, nextCategory)
+      setRatioValue(snapped)
+      if (hasDose) {
+        setYieldText(formatYield(yieldFromRatio(doseValue, snapped)))
+      }
+    },
+    [doseValue, formatYield, hasDose, ratioValue],
+  )
+
+  const handleTimerFinish = useCallback((totalSec: number) => {
+    setTimeText(formatClock(totalSec))
+  }, [])
 
   const parsedTime = parseClock(timeText)
   const tasteNote: TasteNote | undefined = taste === 'unset' ? undefined : taste
@@ -133,8 +197,6 @@ export default function BrewFormScreen({ data, brew, onDone, onCancel }: BrewFor
     }
     return dialInSuggestion(method, parsedTime ?? 0, tasteNote)
   }, [showDialIn, method, parsedTime, tasteNote])
-
-  const preset = presetFor(method)
 
   const canSave = beanId.length > 0 && hasDose && hasYield && !saving
 
@@ -175,10 +237,15 @@ export default function BrewFormScreen({ data, brew, onDone, onCancel }: BrewFor
     <section className="screen form-screen">
       <h2 className="screen-title">{isEditing ? BREW_EDIT_TITLE : BREW_NEW_TITLE}</h2>
 
-      <div className="ratio-readout">
-        <span className="ratio-readout-label">{FIELD_RATIO}</span>
-        <span className="ratio-readout-value num">{ratioText}</span>
-        <span className="ratio-readout-hint">{preset.steps[0]}</span>
+      <div className="dial-block">
+        <span className="section-label">{RATIO_DIAL_LABEL}</span>
+        <RatioDial
+          category={category}
+          ratioValue={ratioValue}
+          doseG={hasDose ? doseValue : 0}
+          onChange={handleRatioChange}
+        />
+        <span className="dial-block-hint">{RATIO_DIAL_HINT}</span>
       </div>
 
       <label className="field">
@@ -201,7 +268,7 @@ export default function BrewFormScreen({ data, brew, onDone, onCancel }: BrewFor
         <select
           className="field-select"
           value={method}
-          onChange={(event) => setMethod(event.target.value as BrewMethod)}
+          onChange={(event) => handleMethodChange(event.target.value as BrewMethod)}
         >
           {BREW_METHODS.map((option) => (
             <option key={option} value={option}>
@@ -221,7 +288,7 @@ export default function BrewFormScreen({ data, brew, onDone, onCancel }: BrewFor
             min="0"
             step="0.1"
             value={doseText}
-            onChange={(event) => setDoseText(event.target.value)}
+            onChange={(event) => handleDoseChange(event.target.value)}
           />
         </label>
         <label className="field">
@@ -233,7 +300,7 @@ export default function BrewFormScreen({ data, brew, onDone, onCancel }: BrewFor
             min="0"
             step="0.1"
             value={yieldText}
-            onChange={(event) => setYieldText(event.target.value)}
+            onChange={(event) => handleYieldChange(event.target.value)}
           />
         </label>
       </div>
@@ -273,6 +340,11 @@ export default function BrewFormScreen({ data, brew, onDone, onCancel }: BrewFor
             onChange={(event) => setTimeText(event.target.value)}
           />
         </label>
+      </div>
+
+      <div className="timer-block">
+        <span className="section-label">{TIMER_SECTION_LABEL}</span>
+        <BrewTimer key={method} method={method} onFinish={handleTimerFinish} />
       </div>
 
       <div className="field">
