@@ -145,6 +145,13 @@ export default function BrewTimer({ method, onFinish }: BrewTimerProps) {
       >
         <title id={titleId}>Brew timer</title>
         <circle
+          className="brew-timer-bezel"
+          cx={CENTER}
+          cy={CENTER}
+          r={RADIUS + 14}
+          fill="none"
+        />
+        <circle
           className="brew-timer-track"
           cx={CENTER}
           cy={CENTER}

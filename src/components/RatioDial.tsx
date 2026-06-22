@@ -19,10 +19,13 @@ type RatioDialProps = {
 const VIEW = 240
 const CENTER = VIEW / 2
 const RADIUS = 96
+const BEZEL_RADIUS = 110
 const TICK_OUTER = 104
-const TICK_MAJOR_INNER = 88
+const TICK_MAJOR_INNER = 87
 const TICK_MINOR_INNER = 95
-const KNOB_RADIUS = 80
+const KNOB_RADIUS = 78
+const KNOB_INNER_RADIUS = 68
+const POINTER_LENGTH = 70
 const GAP_FRACTION = 0.25
 const ARC_FRACTION = 1 - GAP_FRACTION
 const TWO_PI = Math.PI * 2
@@ -148,6 +151,7 @@ export default function RatioDial({ category, ratioValue, doseG, onChange }: Rat
   )
 
   const yieldG = doseG > 0 ? Math.round(doseG * ratioValue) : 0
+  const pointerDeg = (fractionAngle(fraction) - Math.PI / 2) * (180 / Math.PI)
 
   return (
     <div className="ratio-dial">
@@ -167,6 +171,7 @@ export default function RatioDial({ category, ratioValue, doseG, onChange }: Rat
         onKeyDown={handleKeyDown}
       >
         <title id={titleId}>Ratio dial</title>
+        <circle className="ratio-dial-bezel" cx={CENTER} cy={CENTER} r={BEZEL_RADIUS} />
         <path
           className="ratio-dial-track"
           d={describeArc(0, 1, RADIUS)}
@@ -195,15 +200,22 @@ export default function RatioDial({ category, ratioValue, doseG, onChange }: Rat
           )
         })}
         <circle className="ratio-dial-knob" cx={CENTER} cy={CENTER} r={KNOB_RADIUS} />
+        <circle
+          className="ratio-dial-knob-inner"
+          cx={CENTER}
+          cy={CENTER}
+          r={KNOB_INNER_RADIUS}
+        />
         <line
           className="ratio-dial-pointer"
           x1={CENTER}
           y1={CENTER}
-          x2={indicator.x}
-          y2={indicator.y}
+          x2={CENTER}
+          y2={CENTER + POINTER_LENGTH}
+          style={{ transform: `rotate(${pointerDeg}deg)`, transformOrigin: `${CENTER}px ${CENTER}px` }}
         />
-        <circle className="ratio-dial-hub" cx={CENTER} cy={CENTER} r={6} />
-        <circle className="ratio-dial-indicator" cx={indicator.x} cy={indicator.y} r={7} />
+        <circle className="ratio-dial-hub" cx={CENTER} cy={CENTER} r={7} />
+        <circle className="ratio-dial-indicator" cx={indicator.x} cy={indicator.y} r={6} />
       </svg>
       <div className="ratio-dial-center">
         <span className="ratio-dial-value num">{formatRatio(1, ratioValue)}</span>

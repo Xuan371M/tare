@@ -2,6 +2,7 @@ import {
   BEANS_ADD,
   BEANS_EMPTY_BODY,
   BEANS_EMPTY_TITLE,
+  BEANS_SHELF_LABEL,
   BEANS_TITLE,
 } from '../copy'
 import { roastLevelLabel } from '../logic/format'
@@ -35,24 +36,29 @@ export default function BeansScreen({ data, onOpenBean, onAddBean }: BeansScreen
           </button>
         </div>
       ) : (
-        <ul className="bean-list">
-          {beans.map((bean: Bean) => (
-            <li key={bean.id}>
-              <button type="button" className="bean-row" onClick={() => onOpenBean(bean.id)}>
-                <div className="bean-row-head">
+        <>
+          <div className="rule">
+            <span className="rule-label">{BEANS_SHELF_LABEL}</span>
+            <span className="rule-line" />
+            <span className="rule-label num">{beans.length}</span>
+          </div>
+          <ul className="bean-list">
+            {beans.map((bean: Bean) => (
+              <li key={bean.id}>
+                <button type="button" className="bean-row" onClick={() => onOpenBean(bean.id)}>
                   <span className="bean-name">{bean.name}</span>
                   {bean.roastLevel !== undefined ? (
                     <span className="bean-roast">{roastLevelLabel(bean.roastLevel)}</span>
                   ) : null}
-                </div>
-                <span className="bean-roaster">{bean.roaster}</span>
-                {bean.origin !== undefined && bean.origin.length > 0 ? (
-                  <span className="bean-origin">{bean.origin}</span>
-                ) : null}
-              </button>
-            </li>
-          ))}
-        </ul>
+                  <span className="bean-roaster">{bean.roaster}</span>
+                  {bean.origin !== undefined && bean.origin.length > 0 ? (
+                    <span className="bean-origin">{bean.origin}</span>
+                  ) : null}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </section>
   )

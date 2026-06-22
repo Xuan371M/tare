@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import TickMeter from '../components/TickMeter'
 import {
   ACTION_BACK,
   ACTION_CANCEL,
@@ -7,17 +8,19 @@ import {
   ACTION_EDIT,
   BREW_DETAIL_TITLE,
   CONFIRM_DELETE_BREW,
+  DETAIL_READOUT_LABEL,
   DIAL_IN_LABEL,
   FIELD_BEAN,
   FIELD_DATE,
   FIELD_GRIND,
-  FIELD_METHOD,
-  FIELD_RATING,
-  FIELD_RATIO,
   FIELD_TAGS,
   FIELD_TASTE,
-  FIELD_TIME,
-  FIELD_WATER_TEMP,
+  GAUGE_KEY_DOSE,
+  GAUGE_KEY_RATIO,
+  GAUGE_KEY_TEMP,
+  GAUGE_KEY_TIME,
+  GAUGE_KEY_YIELD,
+  UNIT_GRAMS,
 } from '../copy'
 import { dialInSuggestion } from '../logic/dialin'
 import { formatClock, formatDate, methodLabel, tasteFromNotes } from '../logic/format'
@@ -58,12 +61,52 @@ export default function BrewDetailScreen({ data, brew, onEdit, onBack, onDeleted
         <h2 className="screen-title">{BREW_DETAIL_TITLE}</h2>
       </div>
 
-      <div className="detail-hero">
-        <span className="detail-hero-method">{methodLabel(brew.method)}</span>
-        <span className="detail-hero-dose num">
-          {brew.doseG} to {brew.yieldG} g
-        </span>
-        <span className="detail-hero-ratio num">{ratio}</span>
+      <div className="gauge-cluster">
+        <div className="gauge-cluster-top">
+          <span className="gauge-method">{methodLabel(brew.method)}</span>
+          {brew.rating !== undefined ? (
+            <span className="gauge-readout-rating">
+              <TickMeter value={brew.rating} size="lg" />
+            </span>
+          ) : null}
+        </div>
+        <div className="gauge-cluster-readouts">
+          <div className="gauge-readout">
+            <span className="gauge-readout-key">{GAUGE_KEY_RATIO}</span>
+            <span className="gauge-readout-ratio">{ratio}</span>
+          </div>
+          <div className="gauge-readout">
+            <span className="gauge-readout-key">{GAUGE_KEY_DOSE}</span>
+            <span className="gauge-readout-value num">
+              {brew.doseG}
+              <span className="unit"> {UNIT_GRAMS}</span>
+            </span>
+          </div>
+          <div className="gauge-readout gauge-readout-wide">
+            <span className="gauge-readout-key">{GAUGE_KEY_YIELD}</span>
+            <span className="gauge-readout-value num">
+              {brew.yieldG}
+              <span className="unit"> {UNIT_GRAMS}</span>
+            </span>
+          </div>
+          {brew.timeSec !== undefined ? (
+            <div className="gauge-readout">
+              <span className="gauge-readout-key">{GAUGE_KEY_TIME}</span>
+              <span className="gauge-readout-value num">{formatClock(brew.timeSec)}</span>
+            </div>
+          ) : null}
+          {brew.waterTempC !== undefined ? (
+            <div className="gauge-readout">
+              <span className="gauge-readout-key">{GAUGE_KEY_TEMP}</span>
+              <span className="gauge-readout-value num">{brew.waterTempC}</span>
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="rule">
+        <span className="rule-label">{DETAIL_READOUT_LABEL}</span>
+        <span className="rule-line" />
       </div>
 
       <dl className="detail-list">
@@ -71,42 +114,16 @@ export default function BrewDetailScreen({ data, brew, onEdit, onBack, onDeleted
           <dt>{FIELD_BEAN}</dt>
           <dd>{beanName}</dd>
         </div>
-        <div className="detail-row">
-          <dt>{FIELD_METHOD}</dt>
-          <dd>{methodLabel(brew.method)}</dd>
-        </div>
-        <div className="detail-row">
-          <dt>{FIELD_RATIO}</dt>
-          <dd className="num">{ratio}</dd>
-        </div>
         {brew.grind !== undefined ? (
           <div className="detail-row">
             <dt>{FIELD_GRIND}</dt>
             <dd>{brew.grind}</dd>
           </div>
         ) : null}
-        {brew.waterTempC !== undefined ? (
-          <div className="detail-row">
-            <dt>{FIELD_WATER_TEMP}</dt>
-            <dd className="num">{brew.waterTempC}</dd>
-          </div>
-        ) : null}
-        {brew.timeSec !== undefined ? (
-          <div className="detail-row">
-            <dt>{FIELD_TIME}</dt>
-            <dd className="num">{formatClock(brew.timeSec)}</dd>
-          </div>
-        ) : null}
         {brew.tasteNotes !== undefined ? (
           <div className="detail-row">
             <dt>{FIELD_TASTE}</dt>
             <dd>{brew.tasteNotes}</dd>
-          </div>
-        ) : null}
-        {brew.rating !== undefined ? (
-          <div className="detail-row">
-            <dt>{FIELD_RATING}</dt>
-            <dd className="num">{brew.rating}/5</dd>
           </div>
         ) : null}
         {brew.tags.length > 0 ? (

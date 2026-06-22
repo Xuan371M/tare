@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import TickMeter from '../components/TickMeter'
 import {
   ACTION_BACK,
   ACTION_CANCEL,
@@ -8,6 +9,7 @@ import {
   BEAN_BREWS_EMPTY,
   BEAN_BREWS_TITLE,
   BEAN_DETAIL_TITLE,
+  BEAN_PROFILE_LABEL,
   CONFIRM_DELETE_BEAN,
   FIELD_NOTES,
   FIELD_ORIGIN,
@@ -60,9 +62,14 @@ export default function BeanDetailScreen({
         <h2 className="screen-title">{BEAN_DETAIL_TITLE}</h2>
       </div>
 
-      <div className="detail-hero">
-        <span className="detail-hero-method">{bean.name}</span>
-        <span className="bean-roaster">{bean.roaster}</span>
+      <div className="bean-hero">
+        <span className="bean-hero-name">{bean.name}</span>
+        <span className="bean-hero-roaster">{bean.roaster}</span>
+      </div>
+
+      <div className="rule">
+        <span className="rule-label">{BEAN_PROFILE_LABEL}</span>
+        <span className="rule-line" />
       </div>
 
       <dl className="detail-list">
@@ -114,16 +121,23 @@ export default function BeanDetailScreen({
               return (
                 <li key={brew.id}>
                   <button type="button" className="brew-row" onClick={() => onOpenBrew(brew.id)}>
-                    <div className="brew-row-head">
+                    <div className="brew-row-method">
                       <span className="brew-method">{methodLabel(brew.method)}</span>
-                      {brew.rating !== undefined ? (
-                        <span className="brew-rating num">{brew.rating}/5</span>
+                    </div>
+                    <div className="brew-row-figures">
+                      <span className="brew-ratio num">{ratio}</span>
+                      {time !== null ? (
+                        <span className="brew-figure">
+                          <span className="brew-figure-key">t</span>
+                          <span className="brew-time num">{time}</span>
+                        </span>
                       ) : null}
                     </div>
-                    <div className="brew-stats">
-                      <span className="brew-ratio num">{ratio}</span>
-                      {time !== null ? <span className="brew-time num">{time}</span> : null}
-                    </div>
+                    {brew.rating !== undefined ? (
+                      <span className="brew-row-rating">
+                        <TickMeter value={brew.rating} />
+                      </span>
+                    ) : null}
                   </button>
                 </li>
               )

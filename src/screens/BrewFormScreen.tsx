@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import RatioDial from '../components/RatioDial'
 import BrewTimer from '../components/BrewTimer'
 import {
@@ -29,7 +29,7 @@ import {
   TASTE_UNSET,
   TIMER_SECTION_LABEL,
 } from '../copy'
-import { roundRatio } from '../logic/dialGeometry'
+import { dialRange, roundRatio } from '../logic/dialGeometry'
 import { dialInSuggestion } from '../logic/dialin'
 import { formatClock, joinTags, parseClock, parseTags, tasteFromNotes } from '../logic/format'
 import { categoryFor, presetFor } from '../logic/presets'
@@ -56,6 +56,13 @@ const TASTE_OPTIONS: { value: TasteChoice; label: string }[] = [
 const RATING_OPTIONS = [1, 2, 3, 4, 5]
 
 const TASTE_KEYWORDS = ['sour', 'balanced', 'bitter']
+
+function motionAllowed(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false
+  }
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
 
 function stripTasteKeyword(notes: string | undefined): string {
   if (notes === undefined) {
@@ -121,6 +128,23 @@ export default function BrewFormScreen({ data, brew, onDone, onCancel }: BrewFor
   const [rating, setRating] = useState<number | null>(brew?.rating ?? null)
   const [tagsText, setTagsText] = useState(brew !== null ? joinTags(brew.tags) : '')
   const [saving, setSaving] = useState(false)
+  const [taring, setTaring] = useState(() => !isEditing && motionAllowed())
+  const settleRef = useRef(taring)
+
+  useEffect(() => {
+    if (!settleRef.current) {
+      return
+    }
+    settleRef.current = false
+
+    const id = window.setTimeout(() => {
+      setTaring(false)
+    }, 90)
+
+    return () => {
+      window.clearTimeout(id)
+    }
+  }, [])
 
   const doseValue = Number(doseText)
   const yieldValue = Number(yieldText)
@@ -237,11 +261,14 @@ export default function BrewFormScreen({ data, brew, onDone, onCancel }: BrewFor
     <section className="screen form-screen">
       <h2 className="screen-title">{isEditing ? BREW_EDIT_TITLE : BREW_NEW_TITLE}</h2>
 
-      <div className="dial-block">
-        <span className="section-label">{RATIO_DIAL_LABEL}</span>
+      <div className="instr-panel">
+        <div className="rule">
+          <span className="rule-label">{RATIO_DIAL_LABEL}</span>
+          <span className="rule-line" />
+        </div>
         <RatioDial
           category={category}
-          ratioValue={ratioValue}
+          ratioValue={taring ? dialRange(category).min : ratioValue}
           doseG={hasDose ? doseValue : 0}
           onChange={handleRatioChange}
         />
@@ -342,8 +369,11 @@ export default function BrewFormScreen({ data, brew, onDone, onCancel }: BrewFor
         </label>
       </div>
 
-      <div className="timer-block">
-        <span className="section-label">{TIMER_SECTION_LABEL}</span>
+      <div className="instr-panel">
+        <div className="rule">
+          <span className="rule-label">{TIMER_SECTION_LABEL}</span>
+          <span className="rule-line" />
+        </div>
         <BrewTimer key={method} method={method} onFinish={handleTimerFinish} />
       </div>
 
@@ -382,7 +412,11 @@ export default function BrewFormScreen({ data, brew, onDone, onCancel }: BrewFor
         <div className="rating-row">
           <button
             type="button"
-            className={rating === null ? 'rating-chip rating-chip-active' : 'rating-chip'}
+            className={
+              rating === null
+                ? 'rating-chip rating-chip-unset rating-chip-active'
+                : 'rating-chip rating-chip-unset'
+            }
             onClick={() => setRating(null)}
           >
             {RATING_UNSET}

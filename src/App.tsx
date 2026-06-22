@@ -179,8 +179,11 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-bar">
-        <span className="app-name">{APP_NAME}</span>
-        <span className="app-tagline">{APP_TAGLINE}</span>
+        <div className="app-wordmark">
+          <span className="app-name">{APP_NAME}</span>
+          <span className="app-tagline">{APP_TAGLINE}</span>
+        </div>
+        <span className="app-mark">g . s . sec</span>
       </header>
 
       <main className="app-main">{renderContent()}</main>

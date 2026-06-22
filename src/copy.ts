@@ -16,6 +16,30 @@ export const NAV_NEW_BREW = 'New brew'
 
 export const JOURNAL_TITLE = 'Journal'
 
+export const JOURNAL_LOG_LABEL = 'Brew log'
+
+export const BEANS_SHELF_LABEL = 'Shelf'
+
+export const DETAIL_READOUT_LABEL = 'Readout'
+
+export const DETAIL_LOG_LABEL = 'Log'
+
+export const BEAN_PROFILE_LABEL = 'Profile'
+
+export const GAUGE_KEY_DOSE = 'Dose'
+
+export const GAUGE_KEY_YIELD = 'Yield'
+
+export const GAUGE_KEY_RATIO = 'Ratio'
+
+export const GAUGE_KEY_TIME = 'Time'
+
+export const GAUGE_KEY_TEMP = 'Temp'
+
+export const GAUGE_KEY_RATING = 'Rating'
+
+export const UNIT_GRAMS = 'g'
+
 export const JOURNAL_EMPTY_TITLE = 'No brews yet'
 
 export const JOURNAL_EMPTY_BODY = 'Log your first brew to start building a record you can dial in.'
