@@ -16,14 +16,95 @@ export function setBillingFacade(facade: BillingFacade | null): void {
   facadeOverride = facade
 }
 
+type PurchaseModule = typeof import('capacitor-plugin-cdv-purchase')
+type StorePlatform = (typeof import('capacitor-plugin-cdv-purchase').Platform)[keyof typeof import('capacitor-plugin-cdv-purchase').Platform]
+
+function storePlatform(plugin: PurchaseModule): StorePlatform {
+  if (Capacitor.getPlatform() === 'ios') {
+    return plugin.Platform.APPLE_APPSTORE
+  }
+  return plugin.Platform.GOOGLE_PLAY
+}
+
+async function createNativeFacade(): Promise<BillingFacade> {
+  const plugin = await import('capacitor-plugin-cdv-purchase')
+  const store = plugin.store
+  const platform = storePlatform(plugin)
+  let initialized = false
+  let initializing: Promise<boolean> | null = null
+
+  const ensureInitialized = (): Promise<boolean> => {
+    if (initialized) {
+      return Promise.resolve(true)
+    }
+    if (initializing !== null) {
+      return initializing
+    }
+    initializing = (async () => {
+      try {
+        store.register([
+          {
+            id: PRO_PRODUCT_ID,
+            type: plugin.ProductType.NON_CONSUMABLE,
+            platform,
+          },
+        ])
+        store
+          .when()
+          .approved((transaction) => {
+            void transaction.finish()
+          })
+        const errors = await store.initialize([platform])
+        if (errors.length > 0) {
+          initializing = null
+          return false
+        }
+        initialized = true
+        return true
+      } catch {
+        initializing = null
+        return false
+      }
+    })()
+    return initializing
+  }
+
+  return {
+    initialize: ensureInitialized,
+    order: async () => {
+      const product = store.get(PRO_PRODUCT_ID, platform)
+      const offer = product?.getOffer()
+      if (offer === undefined) {
+        return false
+      }
+      const error = await offer.order()
+      return error === undefined
+    },
+    owned: () => store.owned(PRO_PRODUCT_ID),
+    restore: async () => {
+      await store.restorePurchases()
+    },
+  }
+}
+
+function nativeStoreAvailable(): boolean {
+  if (!Capacitor.isNativePlatform()) {
+    return false
+  }
+  if (typeof Capacitor.isPluginAvailable !== 'function') {
+    return false
+  }
+  return Capacitor.isPluginAvailable('PurchasePlugin')
+}
+
 async function resolveFacade(): Promise<BillingFacade | null> {
   if (facadeOverride !== null) {
     return facadeOverride
   }
-  if (!Capacitor.isNativePlatform()) {
+  if (!nativeStoreAvailable()) {
     return null
   }
-  return null
+  return createNativeFacade()
 }
 
 export async function requestPro(): Promise<UnlockResult> {
