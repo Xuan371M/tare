@@ -1,6 +1,19 @@
 import { useMemo, useState } from 'react'
 import './App.css'
-import { APP_NAME, APP_TAGLINE, NAV_BEANS, NAV_JOURNAL, NAV_NEW_BREW, NAV_SETTINGS } from './copy'
+import {
+  APP_NAME,
+  APP_TAGLINE,
+  CAP_BEAN_BODY,
+  CAP_BEAN_TITLE,
+  CAP_BREW_BODY,
+  CAP_BREW_TITLE,
+  CAP_DISMISS,
+  CAP_GO_PRO,
+  NAV_BEANS,
+  NAV_JOURNAL,
+  NAV_NEW_BREW,
+  NAV_SETTINGS,
+} from './copy'
 import BeanDetailScreen from './screens/BeanDetailScreen'
 import BeanFormScreen from './screens/BeanFormScreen'
 import BeansScreen from './screens/BeansScreen'
@@ -23,9 +36,12 @@ const JOURNAL_LIST: View = { tab: 'journal', mode: 'list' }
 const BEANS_LIST: View = { tab: 'beans', mode: 'list' }
 const SETTINGS_LIST: View = { tab: 'settings', mode: 'list' }
 
+type CapPrompt = 'brew' | 'bean' | null
+
 export default function App() {
   const data = useAppData()
   const [view, setView] = useState<View>(JOURNAL_LIST)
+  const [capPrompt, setCapPrompt] = useState<CapPrompt>(null)
 
   const activeBrew = useMemo(() => {
     if (view.tab !== 'journal') {
@@ -58,7 +74,24 @@ export default function App() {
       setView(BEANS_LIST)
       return
     }
+    if (!data.canAddBrew) {
+      setCapPrompt('brew')
+      return
+    }
     setView({ tab: 'journal', mode: 'form', brewId: null })
+  }
+
+  function startNewBean() {
+    if (!data.canAddBean) {
+      setCapPrompt('bean')
+      return
+    }
+    setView({ tab: 'beans', mode: 'form', beanId: null })
+  }
+
+  function goToPro() {
+    setCapPrompt(null)
+    setView(SETTINGS_LIST)
   }
 
   function renderContent() {
@@ -148,7 +181,7 @@ export default function App() {
             <BeansScreen
               data={data}
               onOpenBean={(id) => setView({ tab: 'beans', mode: 'detail', beanId: id })}
-              onAddBean={() => setView({ tab: 'beans', mode: 'form', beanId: null })}
+              onAddBean={startNewBean}
             />
           )
         }
@@ -168,12 +201,12 @@ export default function App() {
         <BeansScreen
           data={data}
           onOpenBean={(id) => setView({ tab: 'beans', mode: 'detail', beanId: id })}
-          onAddBean={() => setView({ tab: 'beans', mode: 'form', beanId: null })}
+          onAddBean={startNewBean}
         />
       )
     }
 
-    return <SettingsScreen />
+    return <SettingsScreen data={data} />
   }
 
   return (
@@ -214,6 +247,28 @@ export default function App() {
           {NAV_SETTINGS}
         </button>
       </nav>
+
+      {capPrompt !== null ? (
+        <div className="cap-backdrop" onClick={() => setCapPrompt(null)}>
+          <div className="cap-prompt" onClick={(event) => event.stopPropagation()}>
+            <span className="cap-prompt-mark">tare pro</span>
+            <span className="cap-prompt-title">
+              {capPrompt === 'brew' ? CAP_BREW_TITLE : CAP_BEAN_TITLE}
+            </span>
+            <p className="cap-prompt-body">
+              {capPrompt === 'brew' ? CAP_BREW_BODY : CAP_BEAN_BODY}
+            </p>
+            <div className="cap-prompt-actions">
+              <button type="button" className="action-secondary" onClick={() => setCapPrompt(null)}>
+                {CAP_DISMISS}
+              </button>
+              <button type="button" className="action-primary" onClick={goToPro}>
+                {CAP_GO_PRO}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

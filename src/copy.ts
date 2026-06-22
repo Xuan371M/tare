@@ -202,6 +202,50 @@ export const SETTINGS_PRIVACY_TITLE = 'Private by design'
 
 export const SETTINGS_PRIVACY_BODY = 'No account, no network, no analytics. Everything you log lives on this device.'
 
+export const PRO_SECTION_LABEL = 'Tare Pro'
+
+export const PRO_TITLE = 'Tare Pro'
+
+export const PRO_BODY = 'A one-time unlock. The brew timer, ratio dial, and dial-in coach stay free for everyone. Pro lifts the limits and opens export.'
+
+export const PRO_BENEFIT_BREWS = 'Unlimited brews and beans'
+
+export const PRO_BENEFIT_EXPORT = 'Export your log as a CSV spreadsheet'
+
+export const PRO_FREE_LIMITS = 'Free covers 15 brews and 5 beans.'
+
+export const PRO_UNLOCK = 'Unlock Tare Pro'
+
+export const PRO_RESTORE = 'Restore'
+
+export const PRO_DONE_TITLE = 'Unlocked'
+
+export const PRO_DONE_BODY = 'You have Tare Pro. Unlimited brews and beans, and CSV export are open.'
+
+export const PRO_UNAVAILABLE = 'Purchases are not available on this device yet.'
+
+export const CAP_BREW_TITLE = 'Brew limit reached'
+
+export const CAP_BREW_BODY = 'Free covers 15 brews. Unlock Tare Pro for unlimited brews and beans, plus CSV export. Your existing brews stay editable.'
+
+export const CAP_BEAN_TITLE = 'Bean limit reached'
+
+export const CAP_BEAN_BODY = 'Free covers 5 beans. Unlock Tare Pro for unlimited beans and brews, plus CSV export. Your existing beans stay editable.'
+
+export const CAP_GO_PRO = 'See Tare Pro'
+
+export const CAP_DISMISS = 'Not now'
+
+export const EXPORT_SECTION_LABEL = 'Export'
+
+export const EXPORT_TITLE = 'Export brews'
+
+export const EXPORT_BODY = 'Download every brew as a CSV spreadsheet. The file stays on this device.'
+
+export const EXPORT_DOWNLOAD = 'Download CSV'
+
+export const EXPORT_LOCKED = 'CSV export is part of Tare Pro.'
+
 export function ratingLabel(rating: number): string {
   return `${rating} of 5`
 }

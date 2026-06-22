@@ -13,6 +13,8 @@ import {
 } from '../storage/repository'
 import { beanId, brewId } from '../storage/ids'
 import { DEFAULT_SETTINGS, type Bean, type Brew, type Settings } from '../storage/types'
+import { canAddBean, canAddBrew } from '../purchase/entitlements'
+import { requestPro, restorePro, type UnlockResult } from '../purchase/purchase'
 
 export type NewBean = Omit<Bean, 'id' | 'createdAt'>
 export type NewBrew = Omit<Brew, 'id' | 'createdAt'>
@@ -22,6 +24,9 @@ export type AppData = {
   settings: Settings
   beans: Bean[]
   brews: Brew[]
+  unlocked: boolean
+  canAddBrew: boolean
+  canAddBean: boolean
   createBean: (input: NewBean) => Promise<Bean | undefined>
   editBean: (id: string, partial: Partial<NewBean>) => Promise<void>
   removeBean: (id: string) => Promise<void>
@@ -29,6 +34,8 @@ export type AppData = {
   editBrew: (id: string, partial: Partial<NewBrew>) => Promise<void>
   removeBrew: (id: string) => Promise<void>
   updateUserSettings: (partial: Partial<Omit<Settings, 'id'>>) => Promise<void>
+  unlockPro: () => Promise<UnlockResult>
+  restorePurchase: () => Promise<UnlockResult>
 }
 
 export function useAppData(): AppData {
@@ -89,6 +96,9 @@ export function useAppData(): AppData {
 
   const createBean = useCallback(
     async (input: NewBean): Promise<Bean | undefined> => {
+      if (!canAddBean(beans.length, settings.unlocked)) {
+        return undefined
+      }
       try {
         const createdAt = Date.now()
         const record: Bean = { ...input, id: beanId(createdAt), createdAt }
@@ -100,7 +110,7 @@ export function useAppData(): AppData {
         await refreshBeans()
       }
     },
-    [refreshBeans],
+    [beans.length, settings.unlocked, refreshBeans],
   )
 
   const editBean = useCallback(
@@ -132,6 +142,9 @@ export function useAppData(): AppData {
 
   const createBrew = useCallback(
     async (input: NewBrew): Promise<Brew | undefined> => {
+      if (!canAddBrew(brews.length, settings.unlocked)) {
+        return undefined
+      }
       try {
         const createdAt = Date.now()
         const record: Brew = { ...input, id: brewId(createdAt), createdAt }
@@ -143,7 +156,7 @@ export function useAppData(): AppData {
         await refreshBrews()
       }
     },
-    [refreshBrews],
+    [brews.length, settings.unlocked, refreshBrews],
   )
 
   const editBrew = useCallback(
@@ -181,11 +194,30 @@ export function useAppData(): AppData {
     }
   }, [])
 
+  const unlockPro = useCallback(async (): Promise<UnlockResult> => {
+    const result = await requestPro()
+    if (result === 'granted') {
+      await updateUserSettings({ unlocked: true })
+    }
+    return result
+  }, [updateUserSettings])
+
+  const restorePurchase = useCallback(async (): Promise<UnlockResult> => {
+    const result = await restorePro()
+    if (result === 'granted') {
+      await updateUserSettings({ unlocked: true })
+    }
+    return result
+  }, [updateUserSettings])
+
   return {
     ready,
     settings,
     beans,
     brews,
+    unlocked: settings.unlocked,
+    canAddBrew: canAddBrew(brews.length, settings.unlocked),
+    canAddBean: canAddBean(beans.length, settings.unlocked),
     createBean,
     editBean,
     removeBean,
@@ -193,5 +225,7 @@ export function useAppData(): AppData {
     editBrew,
     removeBrew,
     updateUserSettings,
+    unlockPro,
+    restorePurchase,
   }
 }
